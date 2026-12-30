@@ -38,6 +38,24 @@ const KEYS_ARR = [
     "backspace",
 ];
 
+it("ignores key presses until the word list is available", () => {
+    let release;
+    const ready = new Cypress.Promise((resolve) => {
+        release = resolve;
+    });
+    cy.intercept("/words.txt", (req) => ready.then(() => {
+        req.reply({ fixture: "words.txt" });
+    }));
+    cy.visit("/", {
+        onBeforeLoad: (win) => win.localStorage.setItem("wc_played_before", true),
+    });
+    cy.get("body").type("a{enter}").then(() => release());
+    cy.waitForGameReady();
+    cy.get("#current-input").should("have.text", "");
+    cy.get("body").type("b");
+    cy.get("#current-input").should("contain.text", "b");
+});
+
 describe("gameplay", () => {
     beforeEach(() => {
         // only mock the "Date" object, otherwise events that use setTimeout like dialog messages won't work
