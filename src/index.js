@@ -256,7 +256,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (gamePane.style.display === "none") {
             return;
         }
-        if (dialog || gameState.ended || ctrlKey || metaKey) {
+        if (dialog || !gameState || gameState.ended || ctrlKey || metaKey) {
             return;
         }
         if (key === "enter") {
@@ -278,7 +278,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     const handleHoldInput = (key) => {
-        if (gameState.ended) return;
+        if (!gameState || gameState.ended) return;
         if (key === "backspace") {
             for (let i = 0; i < currentInput.length; i++) {
                 wordleRenderer.renderBackspace();
@@ -507,6 +507,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             } else if (elem.classList.contains(HARD_MODE_PREFERENCE_NAME)) {
                 const knob = setting.querySelector(".knob");
+                if (!gameState) return;
                 if (!hardMode && gameState.attempts.length > 0 && !gameState.ended) {
                     return renderNotification(
                         "Hard mode can only be enabled at the start of a round"
