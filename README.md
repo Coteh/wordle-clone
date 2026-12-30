@@ -32,6 +32,10 @@ Can be played on either the browser or the command line.
     - Uses [marked](https://github.com/markedjs/marked) to parse the changelog markdown file into HTML to be displayed in the dialog
       - Does it during build time to avoid having to bundle the markdown parser in the final build
 
+## Known limitation
+
+The daily puzzle is selected at startup. If you keep a game open past midnight UTC, reload the page or restart the CLI to play the new puzzle.
+
 ## Setup
 
 ### Browser
