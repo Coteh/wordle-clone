@@ -55,6 +55,7 @@ const loadPreferences = () => {
 const clearGame = () => {
     window.localStorage.removeItem(ATTEMPTS_KEY);
     window.localStorage.removeItem(LIVES_KEY);
+    window.localStorage.removeItem(ENDED_KEY);
     window.localStorage.removeItem(DAY_KEY);
     window.localStorage.removeItem(WON_HARD_MODE_KEY);
 };

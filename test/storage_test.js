@@ -122,7 +122,8 @@ describe("game storage - browser", () => {
     it("should clear progress", () => {
         sinon.assert.notCalled(stubbedLocalStorage.removeItem);
         clearGame();
-        sinon.assert.callCount(stubbedLocalStorage.removeItem, 4);
+        sinon.assert.callCount(stubbedLocalStorage.removeItem, 5);
+        sinon.assert.calledWithMatch(stubbedLocalStorage.removeItem, ENDED_KEY);
         sinon.assert.calledWithMatch(stubbedLocalStorage.removeItem, ATTEMPTS_KEY);
         sinon.assert.calledWithMatch(stubbedLocalStorage.removeItem, LIVES_KEY);
         sinon.assert.calledWithMatch(stubbedLocalStorage.removeItem, DAY_KEY);
