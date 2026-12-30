@@ -339,6 +339,17 @@ describe("game storage - CLI", () => {
         assert.deepStrictEqual(state, expectedState);
     });
 
+    it("remembers returning players when daily progress is cleared", () => {
+        cliStorage.clearGame();
+        assert.strictEqual(cliStorage.checkFirstTime(), true);
+        cliStorage.setPlayedBefore(true);
+        cliStorage.saveGame(ATTEMPTS, LIVES, true, FAKE_DAY, true);
+        cliStorage.clearGame();
+        assert.strictEqual(cliStorage.checkFirstTime(), false);
+        assert.strictEqual(cliStorage.checkGameValidity(), false);
+        assert.deepStrictEqual(cliStorage.loadGame().attempts, []);
+    });
+
     it("should not affect other state values if game progress is saved", () => {
         mockFs({
             [STATE_JSON_FILENAME]: JSON.stringify({

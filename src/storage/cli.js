@@ -76,7 +76,8 @@ const loadPreferences = () => {
 
 const clearGame = () => {
     createDirectoryIfNotExist(dirs.data);
-    fs.writeFileSync(STATE_JSON_FILENAME, "{}");
+    const state = checkFirstTime() ? {} : { [PLAYED_BEFORE_KEY]: true };
+    fs.writeFileSync(STATE_JSON_FILENAME, JSON.stringify(state));
 };
 
 const clearPreferences = () => {
