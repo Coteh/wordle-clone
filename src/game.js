@@ -334,20 +334,16 @@ const submitWord = (gameState, currentInput, previousAttempt, hardMode) => {
     }
     gameState.attempts = [...gameState.attempts, result.results];
     eventHandler("draw");
-    if (result.results.every((entry) => entry.correct)) {
-        eventHandler("win");
+    const won = result.results.every((entry) => entry.correct);
+    if (!won) gameState.lives--;
+    if (won || gameState.lives === 0) {
         gameState.ended = true;
-        // If the player won on hard mode, then the game should still indicate
-        // that they won on hard mode, even if they switch difficulty after, and vice versa.
-        gameState.wonHardMode = hardMode;
+        // Keep the existing save key for the difficulty of both wins and losses.
+        gameState.wonHardMode = Boolean(hardMode);
+        if (won) eventHandler("win");
+        else eventHandler("lose", word);
     } else {
-        gameState.lives--;
-        if (gameState.lives === 0) {
-            eventHandler("lose", word);
-            gameState.ended = true;
-        } else {
-            eventHandler("lose_life");
-        }
+        eventHandler("lose_life");
     }
     saveGame(
         gameState.attempts,

@@ -56,6 +56,26 @@ describe("sharing results", () => {
         });
     };
 
+    it("keeps the hard mode marker when sharing a loss after changing difficulty", () => {
+        cy.window().then((win) => {
+            win.localStorage.setItem("wc_preferences", JSON.stringify({ "hard-mode": "enabled" }));
+        });
+        cy.reload();
+        cy.waitForGameReady();
+        cy.get("body").type("barge{enter}".repeat(6));
+        cy.contains("You lose!").should("be.visible");
+        cy.window().then((win) => win.localStorage.setItem("wc_preferences", "{}"));
+        cy.reload();
+        cy.window().then((win) => {
+            win.navigator.canShare = () => true;
+            win.navigator.share = cy.stub().resolves().as("shareLoss");
+        });
+        cy.get(".share-button").click();
+        cy.get("@shareLoss").should("have.been.calledWithMatch", {
+            text: Cypress.sinon.match(/^Wordle Clone 1 X\/6\*/),
+        });
+    });
+
     // NOTE: Actual share sheet is mocked out for these tests
     describe("share sheet method", () => {
         it("sends data to share sheet", () => {
