@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 e.preventDefault();
                 const shareText = generateShareText(day, gameState.attempts, STARTING_LIVES, {
                     highContrastMode,
-                    hardMode,
+                    hardMode: gameState.wonHardMode,
                 });
                 if (!await triggerShare(shareText)) {
                     console.log("Triggering share not successful, swapping out for copy to clipboard button...");
@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 e.preventDefault();
                 const shareText = generateShareText(day, gameState.attempts, STARTING_LIVES, {
                     highContrastMode,
-                    hardMode,
+                    hardMode: gameState.wonHardMode,
                 });
                 copyShareText(shareText);
             });
