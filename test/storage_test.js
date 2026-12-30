@@ -95,6 +95,35 @@ describe("game storage - browser", () => {
         sinon.assert.calledWithMatch(stubbedLocalStorage.setItem, WON_HARD_MODE_KEY, true);
     });
 
+    it("recovers from malformed progress without clearing preferences", () => {
+        const read = stubbedLocalStorage.getItem;
+        read.withArgs(LIVES_KEY).returns("5");
+        read.withArgs(ENDED_KEY).returns("false");
+        read.withArgs(WON_HARD_MODE_KEY).returns("false");
+        for (const value of ["[", "{}", "[[null]]", "[[]]"]) {
+            read.withArgs(ATTEMPTS_KEY).returns(value);
+            assert.deepStrictEqual(loadGame(), {
+                attempts: [],
+                lives: STARTING_LIVES,
+                ended: false,
+                wonHardMode: false,
+            });
+        }
+        sinon.assert.notCalled(stubbedLocalStorage.removeItem);
+    });
+
+    it("accepts legacy saves without a hard mode flag and rejects broken flags", () => {
+        const read = stubbedLocalStorage.getItem;
+        read.withArgs(ATTEMPTS_KEY).returns(JSON.stringify(ATTEMPTS));
+        read.withArgs(LIVES_KEY).returns("6");
+        read.withArgs(ENDED_KEY).returns("true");
+        read.withArgs(WON_HARD_MODE_KEY).returns(null);
+        assert.deepStrictEqual(loadGame().attempts, ATTEMPTS);
+        read.withArgs(ENDED_KEY).returns("invalid");
+        assert.strictEqual(loadGame().ended, false);
+        assert.deepStrictEqual(loadGame().attempts, []);
+    });
+
     it("should load progress", () => {
         const origFunc = window.localStorage.getItem;
         const getItemStub = (window.localStorage.getItem = sinon.stub());
@@ -268,6 +297,28 @@ describe("game storage - CLI", () => {
     afterEach(() => {
         mockFs.restore();
         sinon.restore();
+    });
+
+    it("can read and replace damaged state files", () => {
+        for (const contents of ["{", "null", "[]", "42"]) {
+            fs.writeFileSync(STATE_JSON_FILENAME, contents);
+            assert.strictEqual(cliStorage.checkGameValidity(), false);
+            assert.strictEqual(cliStorage.checkFirstTime(), true);
+            assert.deepStrictEqual(cliStorage.loadGame().attempts, []);
+            cliStorage.setPlayedBefore(true);
+            cliStorage.saveGame(ATTEMPTS, 6, true, FAKE_DAY, false);
+            assert.strictEqual(cliStorage.checkFirstTime(), false);
+            assert.deepStrictEqual(cliStorage.loadGame().attempts, ATTEMPTS);
+        }
+    });
+
+    it("rejects malformed tiles and invalid lives in current saves", () => {
+        const broken = [[...ATTEMPTS[0].slice(0, 4), null]];
+        for (const [rows, lives] of [[broken, 5], [ATTEMPTS, -1], [ATTEMPTS, "5"]]) {
+            cliStorage.saveGame(rows, lives, false, FAKE_DAY, false);
+            assert.deepStrictEqual(cliStorage.loadGame().attempts, []);
+            assert.strictEqual(cliStorage.loadGame().lives, STARTING_LIVES);
+        }
     });
 
     it("should save progress", () => {
