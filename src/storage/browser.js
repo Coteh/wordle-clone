@@ -1,5 +1,7 @@
 if (typeof process !== "undefined") {
     const storage = require("./index");
+    parseStoredJSON = storage.parseStoredJSON;
+    restoreProgress = storage.restoreProgress;
     ATTEMPTS_KEY = storage.ATTEMPTS_KEY;
     LIVES_KEY = storage.LIVES_KEY;
     DAY_KEY = storage.DAY_KEY;
@@ -22,21 +24,14 @@ const savePreferences = (preferences) => {
     window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
 };
 
-const loadGame = () => {
-    const attempts = JSON.parse(window.localStorage.getItem(ATTEMPTS_KEY)) || [];
-    let lives = parseInt(window.localStorage.getItem(LIVES_KEY));
-    if (lives == null || isNaN(lives)) {
-        lives = STARTING_LIVES;
-    }
-    const ended = JSON.parse(window.localStorage.getItem(ENDED_KEY)) || false;
-    const wonHardMode = JSON.parse(window.localStorage.getItem(WON_HARD_MODE_KEY)) || false;
-    return {
-        attempts,
-        lives,
-        ended,
-        wonHardMode,
-    };
-};
+const loadGame = () =>
+    restoreProgress(
+        parseStoredJSON(window.localStorage.getItem(ATTEMPTS_KEY)),
+        parseStoredJSON(window.localStorage.getItem(LIVES_KEY)),
+        parseStoredJSON(window.localStorage.getItem(ENDED_KEY)),
+        parseStoredJSON(window.localStorage.getItem(WON_HARD_MODE_KEY) ?? "false"),
+        STARTING_LIVES
+    );
 
 const loadPreferences = () => {
     try {

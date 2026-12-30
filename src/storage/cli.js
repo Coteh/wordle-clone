@@ -1,4 +1,6 @@
 const {
+    parseStoredJSON,
+    restoreProgress,
     ATTEMPTS_KEY,
     LIVES_KEY,
     DAY_KEY,
@@ -38,24 +40,21 @@ const savePreferences = (preferences) => {
     fs.writeFileSync(PREFERENCES_JSON_FILENAME, JSON.stringify(preferences));
 };
 
+const readState = () => {
+    if (!fs.existsSync(STATE_JSON_FILENAME)) return {};
+    const state = parseStoredJSON(fs.readFileSync(STATE_JSON_FILENAME, "utf8"));
+    return state && typeof state === "object" && !Array.isArray(state) ? state : {};
+};
+
 const loadGame = () => {
-    if (fs.existsSync(STATE_JSON_FILENAME)) {
-        const jsonStr = fs.readFileSync(STATE_JSON_FILENAME);
-        const json = JSON.parse(jsonStr);
-        // NTS: "date" is saved to game state, but it's not needed besides checking validity, so this field will be omitted
-        return {
-            attempts: json[ATTEMPTS_KEY] || [],
-            lives: json[LIVES_KEY] ?? STARTING_LIVES,
-            ended: json[ENDED_KEY] || false,
-            wonHardMode: json[WON_HARD_MODE_KEY] || false,
-        };
-    }
-    return {
-        attempts: [],
-        lives: STARTING_LIVES,
-        ended: false,
-        wonHardMode: false,
-    };
+    const state = readState();
+    return restoreProgress(
+        state[ATTEMPTS_KEY],
+        state[LIVES_KEY],
+        state[ENDED_KEY],
+        state[WON_HARD_MODE_KEY] ?? false,
+        STARTING_LIVES
+    );
 };
 
 const loadPreferences = () => {
@@ -84,23 +83,9 @@ const clearPreferences = () => {
     fs.writeFileSync(PREFERENCES_JSON_FILENAME, "{}");
 };
 
-const checkGameValidity = () => {
-    if (fs.existsSync(STATE_JSON_FILENAME)) {
-        const jsonStr = fs.readFileSync(STATE_JSON_FILENAME);
-        const json = JSON.parse(jsonStr);
-        return json[DAY_KEY] === getCurrentDay();
-    }
-    return false;
-};
+const checkGameValidity = () => readState()[DAY_KEY] === getCurrentDay();
 
-const checkFirstTime = () => {
-    if (fs.existsSync(STATE_JSON_FILENAME)) {
-        const jsonStr = fs.readFileSync(STATE_JSON_FILENAME);
-        const json = JSON.parse(jsonStr);
-        return json[PLAYED_BEFORE_KEY] !== true;
-    }
-    return true;
-};
+const checkFirstTime = () => readState()[PLAYED_BEFORE_KEY] !== true;
 
 const setPlayedBefore = (status) => {
     overwriteState({
@@ -109,14 +94,7 @@ const setPlayedBefore = (status) => {
 };
 
 const overwriteState = (newState) => {
-    let json;
-    if (fs.existsSync(STATE_JSON_FILENAME)) {
-        const jsonStr = fs.readFileSync(STATE_JSON_FILENAME);
-        json = JSON.parse(jsonStr);
-    } else {
-        json = {};
-    }
-    json = Object.assign(json, newState);
+    const json = Object.assign(readState(), newState);
     const jsonStr = JSON.stringify(json);
     createDirectoryIfNotExist(dirs.data);
     fs.writeFileSync(STATE_JSON_FILENAME, jsonStr);
