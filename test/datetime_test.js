@@ -16,6 +16,14 @@ const getExpectedDateValues = (expectedCurrentDay) => ({
 
 const fakeTimestamps = [
     {
+        description: "Exactly midnight UTC",
+        timestamp: Date.UTC(2026, 11, 30),
+        ...getExpectedDateValues(Date.UTC(2026, 11, 30) / 86400000),
+        countdownDate: new Date(Date.UTC(2026, 11, 31)),
+        expectedCountdown: { hours: 24, minutes: 0, seconds: 0 },
+        expectedCountdownString: "24:00:00",
+    },
+    {
         description: "Normal case",
         ...(() => {
             const FAKE_TIMESTAMP = 1642968469204;

@@ -1,6 +1,6 @@
 const getCurrentDay = () => Math.floor(Date.now() / 1000 / 60 / 60 / 24);
 
-const getNextDay = () => Math.ceil(Date.now() / 1000 / 60 / 60 / 24);
+const getNextDay = () => getCurrentDay() + 1;
 
 const getNextDate = () => new Date(getNextDay() * 24 * 60 * 60 * 1000);
 
